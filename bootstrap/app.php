@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\ExigirTrocaDeSenha;
 use App\Http\Middleware\GarantirUsuarioAtivo;
+use App\Http\Middleware\ManterSessaoPwa;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -19,6 +20,7 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->alias([
             'usuario.ativo' => GarantirUsuarioAtivo::class,
+            'sessao.pwa' => ManterSessaoPwa::class,
             'senha.trocada' => ExigirTrocaDeSenha::class,
         ]);
         $middleware->redirectGuestsTo(fn () => route('login'));

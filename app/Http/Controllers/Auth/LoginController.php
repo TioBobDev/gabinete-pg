@@ -11,9 +11,21 @@ use Illuminate\View\View;
 
 class LoginController extends Controller
 {
+    public static function ehAcessoPwaOuMovel(Request $request): bool
+    {
+        if ($request->boolean('pwa') || $request->header('Sec-CH-UA-Mobile') === '?1') {
+            return true;
+        }
+
+        return preg_match('/Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini|Mobile/i', (string) $request->userAgent()) === 1;
+    }
+
     public function create(Request $request): View
     {
-        return view('auth.login', ['inatividade' => $request->boolean('inatividade')]);
+        return view('auth.login', [
+            'inatividade' => $request->boolean('inatividade'),
+            'inatividadePwa' => $request->input('motivo') === 'pwa',
+        ]);
     }
 
     public function store(Request $request): RedirectResponse
@@ -23,17 +35,20 @@ class LoginController extends Controller
             'senha' => ['required', 'string', 'max:64'],
         ]);
 
+        $manterSessaoPwa = self::ehAcessoPwaOuMovel($request);
+
         $autenticado = Auth::attempt([
             'login' => mb_strtolower(trim($credenciais['login'])),
             'password' => $credenciais['senha'],
             'ativo' => true,
-        ]);
+        ], $manterSessaoPwa);
 
         if (! $autenticado) {
             throw ValidationException::withMessages(['login' => 'Usuário ou senha incorretos, ou acesso desativado.']);
         }
 
         $request->session()->regenerate();
+        $request->session()->put('sessao_pwa', $manterSessaoPwa);
         $request->user()->forceFill(['ultimo_acesso' => now()])->save();
 
         return redirect()->intended(route('gabinete'));
@@ -46,6 +61,14 @@ class LoginController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('login', $request->boolean('inatividade') ? ['inatividade' => 1] : []);
+        $parametros = [];
+        if ($request->boolean('inatividade')) {
+            $parametros['inatividade'] = 1;
+            if ($request->input('motivo') === 'pwa') {
+                $parametros['motivo'] = 'pwa';
+            }
+        }
+
+        return redirect()->route('login', $parametros);
     }
 }

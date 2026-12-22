@@ -775,7 +775,7 @@ function subv(){
 function unidades(){
   if(!S.gab){let h=hero('Configuração','Meu acesso',{body:`<p style="margin:12px 0 0;color:#cfe0ef">Unidade: <b>${esc(U(S.mu).nome)}</b></p>`});
     h+=`${minhaSenha()}`;
-    h+=`<div class="help"><h3>Instalar no computador</h3><ol><li>Abra o sistema no Chrome ou no Edge.</li><li>Clique no ícone de instalar na barra de endereço do navegador.</li></ol></div><div class="help"><h3>Instalar no iPhone</h3><ol><li>Abra o link no Safari e entre com seu usuário e senha.</li><li>Compartilhar › Adicionar à Tela de Início.</li></ol></div>`;return h}
+    h+=ajudaPwaHtml();return h}
   const us=sortU(),ex=[...S.u,...S.o,...S.a,...S.e,...S.inf,...S.det].filter(x=>x.exemplo).length;
   let h=hero('Configuração','Subprocuradorias e setores',{body:`<div class="acts"><button class="wbtn y" data-act="novaund">＋ Nova unidade</button></div>`});
   h+=`<div class="ul">${us.length?us.map(u=>`<div class="urow"><span class="nm"><i class="dot" style="--c:${esc(u.cor)};width:14px;height:14px"></i>${esc(u.nome)} <small>${esc(u.sigla||'')}</small></span><small>${S.o.filter(o=>o.unidade===u.id).length} objetivos</small><button class="b" data-und="${esc(u.id)}">Editar</button></div>`).join(''):'<div class="help nada">Nenhuma unidade cadastrada.</div>'}</div>`;
@@ -783,8 +783,7 @@ function unidades(){
   h+=`<div class="help"><h3>Pessoas das Subprocuradorias</h3><p>Quem entra como Colaborador escolhe a própria unidade no primeiro acesso. Aqui você confere e corrige.</p>${mbs.length?`<div class="ul" style="margin:10px 0 0">${mbs.map(m=>`<div class="urow"><span class="nm">${esc(nm(m.id))}</span><select data-mbu="${esc(m.id)}" style="border:1px solid var(--ln);border-radius:10px;padding:8px 10px;font-size:15px;background:var(--card);color:var(--ink)">${opt(sortU().map(u=>[u.id,u.sigla||u.nome]),m.unidade)}</select><small>desde ${m.criado?fmt(ds(new Date(m.criado))):'—'}</small></div>`).join('')}</div>`:'<p class="hint">Ninguém das Subprocuradorias acessou ainda.</p>'}</div>`;
   if(ex)h+=`<div class="help"><h3>Dados de exemplo</h3><p>Há ${ex} registro(s) de demonstração no sistema. Remova-os quando começar a usar com dados reais.</p><button class="b d" style="border:1px solid var(--ln)" data-act="limparex">Remover dados de exemplo</button></div>`;
   h+=`${minhaSenha()}`;
-  h+=`<div class="help"><h3>Instalar no computador</h3><ol><li>Abra o sistema no <b>Chrome</b> ou no <b>Edge</b>.</li><li>Clique no ícone de instalar na barra de endereço do navegador.</li><li>O Gabinete PG passa a abrir em janela própria, com o brasão como ícone.</li></ol></div>`;
-  h+=`<div class="help"><h3>Instalar no iPhone</h3><ol><li>Abra o link do sistema no Safari do iPhone e entre com seu usuário e senha.</li><li>Toque em Compartilhar (quadrado com seta para cima).</li><li>Escolha “Adicionar à Tela de Início” e confirme o nome “Gabinete PG”.</li></ol><p>O ícone abre direto no sistema, com os mesmos dados que o Procurador-Geral e os Subprocuradores veem.</p></div>`;
+  h+=ajudaPwaHtml();
   return h;
 }
 
@@ -1311,7 +1310,11 @@ function notifCheck(){const d=S.desk;if(!d||!d.notification||S.notifSt!=='grante
   d.notification.show({body:body.slice(0,300)}).catch(()=>{});if(d.app&&d.app.dock)d.app.dock.setBadge(String(urg()||'')).catch(()=>{})}
 
 /* ---------- SESSÃO (login feito pelo servidor Laravel) ---------- */
-const LK={idle:15*60*1000,last:Date.now(),hid:0};
+const IDLE_PC=15*60*1000,IDLE_PWA=90*24*60*60*1000;
+function ehPwaInstalado(){return!!((window.matchMedia&&(window.matchMedia('(display-mode: standalone)').matches||window.matchMedia('(display-mode: fullscreen)').matches))||window.navigator.standalone===true)}
+function ehSessaoPwa(){return!!(ehPwaInstalado()||(S.sess&&S.sess.sessaoPwa)||(window.matchMedia&&window.matchMedia('(pointer: coarse)').matches)||/Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini|Mobile/i.test(navigator.userAgent))}
+function limiteInatividade(){return ehSessaoPwa()?IDLE_PWA:IDLE_PC}
+const LK={idle:IDLE_PC,last:Date.now(),hid:0};
 const lockEl=$('#lock');
 const pwIn=(n,ph,ac)=>`<input type="password" autocomplete="${ac||'current-password'}" maxlength="64" name="${n}" class="pinin lgin" placeholder="${ph}" aria-label="${ph}">`;
 function lockShow(html){lockEl.innerHTML=`<div class="lbox"><img class="lg" src="${ICO96}" alt=""><h2>Gabinete PG</h2>${html}</div>`;lockEl.hidden=false;S.locked=true;document.body.style.overflow='hidden';setTimeout(()=>{const i=lockEl.querySelector('input');if(i)i.focus()},60)}
@@ -1321,11 +1324,17 @@ async function lockStart(){
   entrar(S.sess)}
 function lockChange(msg){if(!S.sess)return;lockShow(`<p>Trocar a senha de <b>${esc(ulog(S.sess))}</b></p><form id="lkx" novalidate>${pwIn('p0','Senha atual')}${pwIn('p1','Nova senha','new-password')}<div class="fs" id="lkf"></div>${pwIn('p2','Repita a nova senha','new-password')}<button class="b p" disabled>Trocar senha</button></form><p class="lmsg">${esc(msg||'')}</p><button type="button" class="lk" data-lk="cancel">Cancelar</button>`);lockForca()}
 function lockForca(){const f=lockEl.querySelector('#lkx');if(!f||!window.gpgForca)return;const p1=f.elements.p1,p2=f.elements.p2,bt=f.querySelector('button.p');let ok=false;const up=()=>{bt.disabled=!(ok&&p2.value!==''&&p2.value===p1.value)};gpgForca.montar(p1,lockEl.querySelector('#lkf'),a=>{ok=a.forte;up()});p2.addEventListener('input',up)}
-function minhaSenha(){if(!S.sess)return'';return S.sess.perfil==='gab'?`<div class="help"><h3>Minha senha</h3><p>Usuário: <b>${esc(ulog(S.sess))}</b>. Por segurança, o sistema sai sozinho depois de 15 minutos sem uso.</p><button class="b" data-act="trocapin">🔑 Trocar minha senha</button></div>`:`<div class="help"><h3>Minha senha</h3><p>Usuário: <b>${esc(ulog(S.sess))}</b>. Para trocar a senha, peça ao Gabinete do Procurador-Geral.</p></div>`}
+function textoSessao(){return ehSessaoPwa()?'No celular, sua sessão permanece conectada e só expira após 3 meses sem acesso.':'Por segurança, no computador o sistema sai sozinho depois de 15 minutos sem uso.'}
+function minhaSenha(){if(!S.sess)return'';return S.sess.perfil==='gab'?`<div class="help"><h3>Minha senha</h3><p>Usuário: <b>${esc(ulog(S.sess))}</b>. ${textoSessao()}</p><button class="b" data-act="trocapin">🔑 Trocar minha senha</button></div>`:`<div class="help"><h3>Minha senha</h3><p>Usuário: <b>${esc(ulog(S.sess))}</b>. ${textoSessao()} Para trocar a senha, peça ao Gabinete do Procurador-Geral.</p></div>`}
+function ajudaPwaHtml(){
+  const btnInst=(!ehPwaInstalado()&&S.inst==='available')?`<p style="margin:10px 0 4px"><button type="button" class="b p" data-act="instalar">📲 Instalar aplicativo agora</button></p>`:'';
+  const jaInst=ehPwaInstalado()?`<p style="color:var(--grn);font-weight:600">✓ Aplicativo instalado neste dispositivo (sessão ativa por até 3 meses sem uso).</p>`:'';
+  return `<div class="help"><h3>Instalar no celular (Android e iPhone)</h3>${jaInst}${btnInst}<p>Instalado no celular, o Gabinete PG abre como aplicativo em tela cheia e mantém sua sessão conectada por até <b>3 meses de inatividade</b>.</p><ol><li><b>Android (Chrome / Samsung / Edge):</b> toque no botão <i>Instalar aplicativo</i> (ou no menu <b>⋮ › Instalar aplicativo</b>).</li><li><b>iPhone / iPad (Safari):</b> toque em <b>Compartilhar</b> (quadrado com seta para cima) e escolha <b>Adicionar à Tela de Início</b>.</li></ol></div><div class="help"><h3>Instalar no computador</h3><ol><li>Abra o sistema no <b>Chrome</b> ou no <b>Edge</b>.</li><li>Clique no ícone de instalar na barra de endereço do navegador.</li></ol></div>`;
+}
 function mu0(){const m=(S.mb||[]).find(x=>x.id===S.me);return m?m.unidade:(S.muLocal||'')}
 function gabEff(){return!!(S.sess&&S.sess.perfil==='gab')}
 function entrar(u){S.sess=u;unlock();if(u.perfil==='sub'){S.muLocal=u.unidade;applyPerfil(u.unidade)}else applyPerfil('pg')}
-function logout(inatividade){gpgApi.sair(!!inatividade)}
+function logout(inatividade){gpgApi.sair(!!inatividade,ehSessaoPwa())}
 function lockPerfil(){}
 async function applyPerfil(p){S.perfil=p;
   if(gabEff()){S.prev=false;S.gab=true;S.mu='';if(!['painel','quadro','agenda','historico','obsidian','pdf','contratos','sub','colegio','unidades','usuarios','extensao'].includes(S.view)||S.view==='sub'&&!location.hash)S.view='painel'}
@@ -1338,8 +1347,8 @@ lockEl.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,f
 });
 lockEl.addEventListener('click',e=>{const b=e.target.closest('[data-lk]');if(!b)return;const k=b.dataset.lk;if(k==='retry')lockStart();else if(k==='cancel')unlock()});
 for(const ev of['pointerdown','keydown','wheel','touchstart'])addEventListener(ev,()=>{LK.last=Date.now()},{passive:true});
-setInterval(()=>{if(S.sess&&Date.now()-LK.last>LK.idle)logout(true)},30000);
-document.addEventListener('visibilitychange',()=>{if(document.hidden)LK.hid=Date.now();else if(S.sess&&LK.hid&&Date.now()-LK.hid>LK.idle)logout(true)});
+setInterval(()=>{if(S.sess&&Date.now()-LK.last>limiteInatividade())logout(true)},30000);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)LK.hid=Date.now();else if(S.sess&&LK.hid&&Date.now()-LK.hid>limiteInatividade())logout(true)});
 window.gpgOnInstallAvailable=()=>{S.inst='available';render()};
 
 /* ---------- INÍCIO ---------- */

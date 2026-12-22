@@ -41,8 +41,11 @@ return [
         'web' => [
             'driver' => 'session',
             'provider' => 'users',
+            'remember' => (int) env('AUTH_REMEMBER_MINUTES', 129600),
         ],
     ],
+
+    'inatividade_pwa_dias' => (int) env('AUTH_PWA_INACTIVITY_DAYS', 90),
 
     /*
     |--------------------------------------------------------------------------

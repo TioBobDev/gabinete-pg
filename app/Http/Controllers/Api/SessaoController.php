@@ -10,6 +10,11 @@ class SessaoController extends Controller
 {
     public function show(Request $request): JsonResponse
     {
-        return response()->json($request->user()->paraDocumento());
+        $documento = $request->user()->paraDocumento();
+        $documento['sessaoPwa'] = (bool) $request->session()->get('sessao_pwa', false);
+
+        return response()
+            ->json($documento)
+            ->header('X-CSRF-Token', csrf_token());
     }
 }

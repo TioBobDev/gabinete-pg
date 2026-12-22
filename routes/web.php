@@ -37,7 +37,7 @@ Route::middleware('guest')->group(function () {
 
 Route::post('/logout', [LoginController::class, 'destroy'])->middleware('auth')->name('logout');
 
-Route::middleware(['auth', 'usuario.ativo'])->group(function () {
+Route::middleware(['auth', 'usuario.ativo', 'sessao.pwa'])->group(function () {
     Route::get('/senha/trocar', [TrocaDeSenhaController::class, 'create'])->name('senha.trocar');
     Route::put('/senha/trocar', [TrocaDeSenhaController::class, 'update'])->middleware('throttle:10,1')->name('senha.trocar.update');
 

@@ -579,3 +579,7 @@ body::after{content:"";position:fixed;z-index:-1;pointer-events:none;left:calc(7
 
 .lbox .lok{color:#1b6e2d;background:#e3f4e6;border-radius:10px;padding:10px 12px;font-size:14px;font-weight:600}
 .lbox a.lk{justify-self:center;color:#0a7cc0;font-weight:600;text-decoration:underline;font-size:14px}
+.pwa-login{border-top:1px solid #e1e7ee;padding-top:12px;display:grid;gap:8px}
+.pwa-btn{background:#f0f6fc;color:#0d2740;border:1px solid #b8d4ee;border-radius:12px;min-height:44px;padding:8px 14px;font:600 14.5px Inter,system-ui,sans-serif}
+.pwa-btn:hover{background:#e1effb}
+.pwa-dica{font-size:13px!important;color:#3d5168!important;background:#f5f8fb;border-radius:10px;padding:10px 12px;line-height:1.45;text-align:left}

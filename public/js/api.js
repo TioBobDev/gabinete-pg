@@ -9,9 +9,20 @@
 (function () {
   'use strict';
 
-  const CSRF = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+  let csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
   const INTERVALO = 15000;
   const COLECOES = ['unidades', 'objetivos', 'andamentos', 'eventos', 'reunioes', 'pauta', 'informes', 'determinacoes', 'pedidos', 'contratos', 'pareceres', 'membros', 'usuarios'];
+
+  function atualizarCsrf(novoToken) {
+    if (!novoToken) {
+      return;
+    }
+    csrfToken = novoToken;
+    const meta = document.querySelector('meta[name="csrf-token"]');
+    if (meta) {
+      meta.setAttribute('content', novoToken);
+    }
+  }
 
   class ErroApi extends Error {
     constructor(status, mensagem) {
@@ -20,18 +31,49 @@
     }
   }
 
-  async function chamar(metodo, url, corpo) {
+  async function renovarCsrfDaSessao() {
+    try {
+      const r = await fetch('/api/sessao', {
+        method: 'GET',
+        credentials: 'same-origin',
+        headers: {
+          Accept: 'application/json',
+          'X-Requested-With': 'XMLHttpRequest',
+        },
+      });
+      if (!r.ok) {
+        return false;
+      }
+      const token = r.headers.get('X-CSRF-Token');
+      if (token) {
+        atualizarCsrf(token);
+        return true;
+      }
+    } catch (_) {}
+    return false;
+  }
+
+  async function chamar(metodo, url, corpo, tentativaCsrf) {
     const resposta = await fetch(url, {
       method: metodo,
       credentials: 'same-origin',
       headers: {
         Accept: 'application/json',
         'Content-Type': 'application/json',
-        'X-CSRF-TOKEN': CSRF,
+        'X-CSRF-TOKEN': csrfToken,
         'X-Requested-With': 'XMLHttpRequest',
       },
       body: corpo === undefined ? undefined : JSON.stringify(corpo),
     });
+
+    const novoCsrf = resposta.headers.get('X-CSRF-Token');
+    if (novoCsrf) {
+      atualizarCsrf(novoCsrf);
+    }
+
+    if (resposta.status === 419 && !tentativaCsrf && (await renovarCsrfDaSessao())) {
+      return chamar(metodo, url, corpo, true);
+    }
 
     if (resposta.status === 401 || resposta.status === 419) {
       location.href = '/login';
@@ -108,6 +150,7 @@
 
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) {
+      renovarCsrfDaSessao();
       Object.keys(ouvintes).forEach(atualizar);
     }
   });
@@ -240,14 +283,14 @@
     return sessaoAtual;
   }
 
-  function sair(porInatividade) {
+  function sair(porInatividade, motivoPwa) {
     const form = document.createElement('form');
     form.method = 'POST';
-    form.action = '/logout' + (porInatividade ? '?inatividade=1' : '');
+    form.action = '/logout' + (porInatividade ? '?inatividade=1' + (motivoPwa ? '&motivo=pwa' : '') : '');
     const token = document.createElement('input');
     token.type = 'hidden';
     token.name = '_token';
-    token.value = CSRF;
+    token.value = csrfToken;
     form.appendChild(token);
     document.body.appendChild(form);
     form.submit();
