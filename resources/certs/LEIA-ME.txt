@@ -1,0 +1,3 @@
+cacert.pem: certificados raiz da Mozilla (pacote certifi 2026.11.20, MPL-2.0).
+Usado pelo sistema para acessar o Google (planilha e agenda) quando o PHP do computador
+nao tem certificados configurados (erro "cURL error 60").

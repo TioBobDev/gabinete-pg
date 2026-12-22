@@ -1,0 +1,144 @@
+{
+    "unidades": [
+        {
+            "id": "ex-adm",
+            "cor": "#d98a00",
+            "exemplo": false,
+            "nome": "Subprocuradoria-Geral de Aquisições e Contratos",
+            "ordem": 5,
+            "sigla": "Contratos"
+        },
+        {
+            "id": "ex-ambiental",
+            "cor": "#1d8a5a",
+            "exemplo": false,
+            "nome": "Subprocuradoria-Geral de Defesa do Meio Ambiente",
+            "ordem": 4,
+            "sigla": "Ambiental"
+        },
+        {
+            "id": "ex-fiscal",
+            "cor": "#0a7cc0",
+            "exemplo": false,
+            "nome": "Subprocuradoria-Geral Fiscal",
+            "ordem": 1,
+            "sigla": "Fiscal"
+        },
+        {
+            "id": "ex-judicial",
+            "cor": "#7c4dce",
+            "exemplo": false,
+            "nome": "Subprocuradoria-Geral Judicial",
+            "ordem": 2,
+            "sigla": "Judicial"
+        },
+        {
+            "id": "sub-consenso",
+            "cor": "#8a6d00",
+            "exemplo": false,
+            "nome": "Subprocuradoria-Geral da Câmara de Resolução Consensual de Conflitos (CONSENSO-MT)",
+            "ordem": 10,
+            "sigla": "CONSENSO-MT"
+        },
+        {
+            "id": "sub-estrategia",
+            "cor": "#0f9aa8",
+            "exemplo": false,
+            "nome": "Subprocuradoria-Geral de Defesa do Patrimônio Público e Ações Estratégicas",
+            "ordem": 3,
+            "sigla": "Estratégia"
+        },
+        {
+            "id": "sub-saude",
+            "cor": "#2e7d6b",
+            "exemplo": false,
+            "nome": "Subprocuradoria-Geral da Saúde",
+            "ordem": 11,
+            "sigla": "Saúde"
+        },
+        {
+            "id": "sub-seplag",
+            "cor": "#c2417d",
+            "exemplo": false,
+            "nome": "Subprocuradoria-Geral da Secretaria de Planejamento e Gestão",
+            "ordem": 6,
+            "sigla": "SEPLAG"
+        },
+        {
+            "id": "sub-sgaci",
+            "cor": "#d0453a",
+            "exemplo": false,
+            "nome": "Subprocuradoria-Geral Administrativa e de Controle Interno",
+            "ordem": 7,
+            "sigla": "SGACI"
+        },
+        {
+            "id": "sub-sistemica",
+            "cor": "#5b6b7b",
+            "exemplo": false,
+            "nome": "Subprocuradoria Adjunta de Administração Sistêmica",
+            "ordem": 8,
+            "sigla": "Sistêmica"
+        },
+        {
+            "id": "sub-tribunais",
+            "cor": "#1f4e8c",
+            "exemplo": false,
+            "nome": "Subprocuradoria-Geral dos Tribunais Superiores",
+            "ordem": 9,
+            "sigla": "Tribunais Superiores"
+        }
+    ],
+    "objetivos": [
+        {
+            "titulo": "Meta de exemplo",
+            "desc": "Descrição fictícia para demonstração",
+            "resp": "Responsável",
+            "status": "afazer",
+            "progresso": 0,
+            "validadoEm": "",
+            "exemplo": true,
+            "id": "mxonzl9r8u80ka",
+            "arquivada": false,
+            "arquivadaEm": "",
+            "atualizado": "2026-12-15T12:44:50.523Z",
+            "bloq": null,
+            "criado": "2026-12-15T12:16:00.939Z",
+            "marcos": [],
+            "med": "est",
+            "prazo": "2027-01-01",
+            "prioridade": "alta",
+            "prioritaria": false,
+            "prox": {
+                "data": "",
+                "t": ""
+            },
+            "unidade": "ex-fiscal"
+        }
+    ],
+    "andamentos": [
+        {
+            "id": "mxoo0r55b3pci9",
+            "autor": null,
+            "em": "2026-12-15T12:16:01.385Z",
+            "exemplo": false,
+            "obj": "mxonzl9r8u80ka",
+            "progresso": 0,
+            "status": "afazer",
+            "texto": "Meta de exemplo criada."
+        }
+    ],
+    "eventos": [],
+    "reunioes": [],
+    "pauta": [],
+    "informes": [],
+    "determinacoes": [],
+    "usuarios": [
+        {
+            "nome": "Usuário Gabinete",
+            "login": "gabinete@exemplo.com",
+            "perfil": "gab",
+            "unidade": null
+        }
+    ]
+}

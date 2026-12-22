@@ -1,0 +1,27 @@
+EXTENSÃO "SPA → GABINETE PG"
+============================
+
+Para que serve
+  Na aba Contratos > "Pareceres do SPA", o botão "Buscar no SPA" usa esta extensão para
+  buscar no SPA os pareceres de procurador e os despachos de homologação da Subprocuradoria
+  (módulo Consultivo, fluxos "Processo Administrativo" e "Processo administrativo - SGAC").
+
+De quem é a sessão
+  A extensão usa o SPA que estiver LOGADO NO CHROME de quem estiver usando o Gabinete.
+  Se o Procurador-Geral usa o Gabinete no computador dele, basta ele estar logado no SPA
+  com a própria conta, no mesmo Chrome. Não há login nem senha guardados na extensão.
+
+O que ela faz e o que não faz
+  - Só faz GET na tela "Busca de documentos" do SPA (/search/documents), com filtros fixos.
+  - Não dá ciência, não abre processo, não baixa PDF, não altera nada no SPA.
+  - Não guarda senha, cookie nem resultado. Quem grava a lista é o próprio Gabinete.
+  - Só conversa com páginas abertas em http://localhost e http://127.0.0.1.
+
+Como instalar (uma vez em cada computador)
+  1. Copie esta pasta (extensao-spa) para um lugar fixo do computador.
+  2. No Chrome, abra chrome://extensions e ligue "Modo do desenvolvedor".
+  3. Clique em "Carregar sem compactação" e escolha esta pasta.
+  4. Entre no SPA (https://spa.pge.mt.gov.br) nesse mesmo Chrome.
+  5. Abra o Gabinete, aperte F5, vá em Contratos > Pareceres do SPA > Buscar no SPA.
+
+Se aparecer "o SPA não está logado neste Chrome", entre no SPA em outra aba e tente de novo.

@@ -1,0 +1,14 @@
+{
+  "name": "Gabinete PG — PGE-MT",
+  "short_name": "Gabinete PG",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0d2740",
+  "theme_color": "#0d2740",
+  "lang": "pt-BR",
+  "icons": [
+    { "src": "/icons/icon96.png", "sizes": "96x96", "type": "image/png" },
+    { "src": "/icons/icon256.png", "sizes": "256x256", "type": "image/png", "purpose": "any" }
+  ]
+}

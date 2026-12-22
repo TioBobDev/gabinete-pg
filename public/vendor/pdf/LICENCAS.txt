@@ -1,0 +1,4 @@
+Bibliotecas usadas pela aba PDF (todas rodam no navegador, nada é enviado ao servidor):
+- pdf-lib.min.js: @cantoo/pdf-lib 2.11.1 (MIT) — https://github.com/cantoo-scribe/pdf-lib
+- pdf.min.js / pdf.worker.min.js: pdfjs-dist 4.10.38, build legacy (Apache-2.0) — https://github.com/mozilla/pdf.js
+- fflate.min.js: fflate 0.8.4 (MIT) — https://github.com/101arrowz/fflate

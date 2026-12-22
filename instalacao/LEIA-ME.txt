@@ -1,0 +1,42 @@
+GABINETE PG - VERSAO LARAVEL (PHP + MySQL)
+==========================================
+
+O QUE TEM NESTA PASTA
+- gabinete-pg-laravel.zip : o sistema completo em Laravel 13 (PHP 8.3) e MySQL,
+                            ja com todas as bibliotecas (pasta vendor).
+- INSTALAR.bat            : instala ou atualiza o sistema no Laragon.
+- ABRIR-SEM-APACHE.bat    : alternativa para abrir sem o Apache
+                            (http://127.0.0.1:8000).
+
+COMO INSTALAR (uma vez por computador)
+1. Instale o Laragon (versao "Full"): https://laragon.org/download
+   O Laragon ja traz PHP, Apache, MySQL e Composer. O sistema exige PHP 8.3
+   ou mais novo.
+2. Abra o Laragon e clique em "Iniciar Tudo".
+3. De dois cliques em INSTALAR.bat. Ele:
+   - copia o sistema para C:\laragon\www\gabinete-pg;
+   - cria o banco gabinete_pg no MySQL;
+   - cria as tabelas e importa os dados da primeira versao
+     (11 Subprocuradorias, a meta ja cadastrada e o historico dela);
+   - pergunta se voce quer criar o seu usuario do Gabinete.
+4. No Laragon, clique em "Recarregar" e acesse http://gabinete-pg.test
+
+PARA ATUALIZAR
+Substitua o gabinete-pg-laravel.zip pelo novo e rode INSTALAR.bat de novo.
+Os dados e a configuracao (.env) sao mantidos.
+
+USUARIOS
+- O primeiro usuario do Gabinete e criado pelo INSTALAR.bat.
+- Para criar outro ou redefinir uma senha pelo terminal do Laragon:
+      php artisan gabinete:usuario maria.silva
+- O usuario gabinete@exemplo.com foi importado da primeira versao,
+  mas a senha antiga nao pode ser convertida. Defina uma nova em
+  "Usuarios e acessos" (Editar > Gerar) ou com o comando acima.
+
+IMPORTANTE - ONDE O SISTEMA DEVE RODAR
+Cada instalacao tem o seu proprio banco de dados. Se o sistema for instalado
+no computador de cada pessoa, cada um vera apenas os proprios dados: o
+Procurador-Geral nao vera o que as Subprocuradorias registram.
+Para o uso real, instale UMA vez em um servidor da PGE (ou em um computador
+que fique ligado na rede) e todos acessam pelo navegador, no endereco desse
+servidor. A instalacao no seu computador serve para testes.
